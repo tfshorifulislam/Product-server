@@ -8,7 +8,7 @@ const app = express()
 app.use(cors());
 app.use(express.json());
 
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const uri = process.env.MONGODB
 const port = process.env.PORT
 
@@ -24,12 +24,22 @@ async function run() {
     try {
         await client.connect();
 
-        const db = client.db("products");
-        const collection = db.collection("products-items");
+        const db = client.db("product");
+        const collection = db.collection("product-items");
 
 
+        app.get('/products', async (req, res) => {
+            const result = await collection.find().toArray();
+            res.send(result);
+        })
 
 
+        app.get('/products/:productId', async (req, res) => {
+            const id = req.params.productId;
+            const result = await collection.findOne({_id: new ObjectId(id)});
+            console.log(result);
+            res.send(result);
+        })
 
 
 
